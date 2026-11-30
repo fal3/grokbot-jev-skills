@@ -4,8 +4,13 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+
+- Update the pinned upstream `kerpopule/hermes-jev-skills` CLI from `0.22.1` (`a6f6344`) to `0.25.3` (`6e606eb`), pass `box` answers through the launcher validator and mock fixture, and document why `jev-blender` and `jev-video-qa` are not ported.
+
 ### Fixed
 
+- Pin the GitHub Actions CI runner to `ubuntu-24.04` so Python 3.9 remains available after `ubuntu-latest` moved to 26.04.
 - Preserve adopted/modified upstream checkouts during uninstall, reject dirty updates and unsafe linked skill paths, and make custom installer/manifest paths reliable.
 - Isolate offline verification from stored credentials, external APIs and production state; tighten the loopback mock's request/response contract and error handling.
 - Embed a pinned-CLI response validator in the launcher: cap confidence using the probability distribution, reject incomplete Score spreads and turn oversized numeric replies into normal error/fallback results.

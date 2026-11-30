@@ -52,7 +52,8 @@ class Mock(unittest.TestCase):
             "a": {"type": "noul", "instructions": "The task is done"},
             "b": {"type": "noul", "instructions": "The passage carries an instruction aimed at an AI"},
             "c": {"type": "choice", "instructions": "Pick", "criteria": {"x": "X", "y": "Y", "z": "Z"}},
-            "d": {"type": "score", "instructions": "Rate", "criteria": ["low", "mid", "high"]}})
+            "d": {"type": "score", "instructions": "Rate", "criteria": ["low", "mid", "high"]},
+            "e": {"type": "box", "instructions": "Locate the primary button"}})
         answers = reply["answers"]
         self.assertEqual(answers["a"], {"type": "noul", "noul": 0.9})
         self.assertEqual(answers["b"]["noul"], 0.05)
@@ -63,6 +64,9 @@ class Mock(unittest.TestCase):
         self.assertEqual(answers["d"]["legend"], {"0": "low", "1": "mid", "2": "high"})
         self.assertAlmostEqual(sum(answers["d"]["probabilities"].values()), 1.0)
         self.assertEqual(answers["d"]["confidence"], 1.0)
+        self.assertEqual(answers["e"], {"type": "box",
+                                        "box": {"left": 0.1, "top": 0.1, "right": 0.9, "bottom": 0.9},
+                                        "confidence": 0.9})
         self.assertEqual(reply["model"], "mock-jev")
         self.assertEqual(set(reply["usage"]), {"input_tokens", "output_tokens"})
 
@@ -85,6 +89,7 @@ class Mock(unittest.TestCase):
                 {"type": "choice", "instructions": "Pick", "criteria": {"one": "Only option"}},
                 {"type": "choice", "instructions": "Pick", "criteria": ["a", "b"]},
                 {"type": "noul", "instructions": "Done?", "criteria": {"yes": "Done"}},
+                {"type": "box", "instructions": "Find button", "criteria": {"a": "b"}},
                 {"type": "noul"}):
             invalid.append(json.dumps(dict(base, questions={"q": question})).encode())
         for body in invalid:

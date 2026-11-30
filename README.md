@@ -30,7 +30,7 @@ bash ~/.local/share/grokbot-jev-skills/install.sh
 
 The installer:
 
-- clones upstream into `~/.local/share/hermes-jev-skills` and checks out the tested commit `a6f6344` (upstream 0.22.1);
+- clones upstream into `~/.local/share/hermes-jev-skills` and checks out the tested commit `6e606eb` (upstream 0.25.3);
 - writes a small launcher at `~/.local/bin/jev` that defaults jev's local decision log to `~/.local/state/jev`, while respecting an existing `HERMES_HOME`;
 - embeds a narrow response validator for the pinned `jevkit`: reported Choice/Score confidence cannot exceed the statistic from its returned probabilities, Score needs every rubric probability, and oversized numeric replies take the normal typed-error/fallback path;
 - copies the ten skills into Grok Bot's user skill folder, `/home/box/agent-data/workflows/<slug>/SKILL.md`, **only if that folder exists**. Otherwise it skips them unless you pass `--skills-dir DIR`, and `--no-skills` turns this step off;
@@ -98,6 +98,7 @@ Policy logs omit raw state/prompt bodies but retain caller-defined policy, featu
 | Skill selection (`jev pick-skill`) | Grok Bot already has its skill catalog in context; a call would add latency and save nothing. |
 | Handoff compaction plugin | Grok Bot manages its own context. Only fixed-size turn selection is ported (`jev-choose-turns`). |
 | Command risk gate (`jev gate`) | Grok Bot has its own approvals, and a classifier must never stand in for the user's yes. |
+| Blender (`jev-blender`) and video QA (`jev-video-qa`) | Domain workflows tied to local Blender inspection or upstream's `scripts/video_qa.py` frame-upload pipeline rather than standalone Grok Bot text decisions. |
 
 ## Verify
 

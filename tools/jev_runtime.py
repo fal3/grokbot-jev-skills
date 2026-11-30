@@ -28,7 +28,7 @@ def install_validation(client):
         except (OverflowError, ValueError):
             raise client.JevError("malformed", "answer numeric value is out of range") from None
         kind = question["type"]
-        if kind == "noul":
+        if kind in ("noul", "box"):
             return result
         probabilities = result["probabilities"]
         if kind == "choice":

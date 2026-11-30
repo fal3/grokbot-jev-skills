@@ -20,7 +20,7 @@ command -v jev; ls -l "$HOME/.local/bin/jev"
 `doctor` prints JSON and never prints the key:
 
 ```json
-{"version": "0.22.1",
+{"version": "0.25.3",
  "key": {"present": false, "provider": "absent", "source": "absent", "length": 0},
  "routing": {"config": "...", "privacy_mode": "redacted-text", "tiers_configured": []},
  "hermes_home": null}

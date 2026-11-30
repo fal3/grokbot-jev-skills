@@ -50,6 +50,9 @@ def validate_request(body):
             if (not isinstance(criteria, list) or not 2 <= len(criteria) <= 10
                     or not all(structured(v) for v in criteria)):
                 raise ValueError("score needs 2 to 10 described levels")
+        elif kind == "box":
+            if criteria is not None:
+                raise ValueError("box takes no criteria")
         else:
             raise ValueError("unknown question type")
     return questions
@@ -60,6 +63,8 @@ def answer(question):
     if kind == "noul":
         text = json.dumps(question.get("instructions", "")).lower()
         return {"type": "noul", "noul": 0.05 if any(word in text for word in LOW_WORDS) else 0.9}
+    if kind == "box":
+        return {"type": "box", "box": {"left": 0.1, "top": 0.1, "right": 0.9, "bottom": 0.9}, "confidence": 0.9}
     if kind == "choice":
         options = list(question["criteria"])
         rest = 0.05 / (len(options) - 1)
