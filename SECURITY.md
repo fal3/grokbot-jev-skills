@@ -33,6 +33,6 @@ The skills process untrusted text: web results, social posts, email and retrieve
 
 ## Supply chain
 
-`install.sh` clones the upstream CLI at a pinned commit (`a6f6344…`) and refuses to adopt a checkout from a different origin. Changing the pin is a reviewed change; see CONTRIBUTING.md.
+`install.sh` clones the upstream CLI at a pinned commit (`6e606eb…`) and refuses to adopt a checkout from a different origin. Changing the pin is a reviewed change; see CONTRIBUTING.md.
 
 The installed launcher embeds this repository's narrow validator around the pinned `jevkit` response check. It bounds reported Choice/Score confidence by the returned distribution, requires complete Score probabilities and converts numeric overflow to a typed refusal. The upstream checkout stays unchanged. This bounds contradictory wire replies; it does not establish model calibration, safe permissions or source truth. Custom upstream implementations without `jevkit` retain their own validation, and any changed `jevkit` interface needs the regression suite.

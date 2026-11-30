@@ -23,7 +23,7 @@ Adapted skill content
 The ten skills in skills/ are adaptations for Grok Bot of skill documentation in:
 
 kerpopule/hermes-jev-skills (Hermes Jev Skills) - https://github.com/kerpopule/hermes-jev-skills
-Version adapted: 0.22.1 (commit a6f6344bae3411b2afaabd640dc28cda736e8894)
+Version adapted: 0.25.3 (commit 6e606eb66389b6556d694bb1069bc5a9c8288f7b)
 
 What each skill here was adapted from, in upstream's skills/ folder, README.md and docs/:
 

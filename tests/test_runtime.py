@@ -139,6 +139,18 @@ class Runtime(install_tests.InstallCase):
                                  "legend": {"²": "Invented label"}}, exit_code=2)
         self.assertEqual(result["error"], "malformed")
 
+    def test_box_answer_passes_through_without_probabilities(self):
+        self.server.answer = {"type": "box",
+                              "box": {"left": 0.1, "top": 0.2, "right": 0.8, "bottom": 0.9},
+                              "confidence": 0.75}
+        result = self.command("ask", state={"state": "Invented fixture", "questions": {
+            "q": {"type": "box", "instructions": "Locate the primary action button"}}})
+        self.assertEqual(result["answers"]["q"], {
+            "type": "box",
+            "box": {"left": 0.1, "top": 0.2, "right": 0.8, "bottom": 0.9},
+            "confidence": 0.75,
+        })
+
 
 if __name__ == "__main__":
     import unittest

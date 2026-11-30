@@ -19,9 +19,8 @@
 #   --force            overwrite skill files that were edited since they were installed
 set -euo pipefail
 
-# Upstream v0.22.1 as tested: the main-branch commit right after the v0.22.1 tag (4e9b367),
-# which adds one redaction fix. Both report version 0.22.1.
-PINNED_REF="a6f6344bae3411b2afaabd640dc28cda736e8894"
+# Upstream v0.25.3 tag (reports version 0.25.3).
+PINNED_REF="6e606eb66389b6556d694bb1069bc5a9c8288f7b"
 DEFAULT_URL="https://github.com/kerpopule/hermes-jev-skills"
 # Where Grok Bot reads user skills. GROKBOT_DEFAULT_SKILLS_PROBE overrides it (used by the tests).
 GROKBOT_DEFAULT_SKILLS="${GROKBOT_DEFAULT_SKILLS_PROBE:-/home/box/agent-data/workflows}"

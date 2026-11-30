@@ -78,12 +78,12 @@ class Install(InstallCase):
 
     def test_full_cycle(self):
         proc = self.run_install("--skills-dir", str(self.skills))
-        self.assertIn("jev       0.22.1", proc.stdout)
+        self.assertIn("jev       0.25.3", proc.stdout)
         launcher = self.home / ".local" / "bin" / "jev"
         self.assertTrue(os.access(launcher, os.X_OK))
         head = subprocess.run(["git", "-C", str(self.home / ".local/share/hermes-jev-skills"), "rev-parse", "HEAD"],
                               capture_output=True, text=True).stdout.strip()
-        self.assertEqual(head, "a6f6344bae3411b2afaabd640dc28cda736e8894")
+        self.assertEqual(head, "6e606eb66389b6556d694bb1069bc5a9c8288f7b")
         helped = subprocess.run([str(launcher), "--help"], capture_output=True, text=True, env=self.env)
         self.assertEqual(helped.returncode, 0)
         self.assertIn("search", helped.stdout)
