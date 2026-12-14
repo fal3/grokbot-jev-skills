@@ -1,8 +1,20 @@
 # grokbot-jev-skills
 
-**Ten [Grok Bot](#license-and-credits) skills that hand an agent's small decisions to TypeSafe's Jev decision model.**
+**Nine build updates. Three alerts. Try the rule without a key.**
 
-Jev answers typed questions about a piece of text: *pick one*, *score this*, *yes or no*. It returns [structured answers and probabilities](https://docs.typesafe.ai/api); Choice and Score also include confidence. These skills teach Grok Bot when to ask Jev, which exact `jev` command to run with its shell tool, what the reply means, and what to do when Jev isn't available. The `jev` CLI comes from the upstream project [kerpopule/hermes-jev-skills](https://github.com/kerpopule/hermes-jev-skills). This repo adapts that project's skills to Grok Bot and installs the CLI pinned to a tested commit. Actual latency and decision quality depend on the provider, input and model version; the local checks do not benchmark either.
+From a checkout, run this with Python 3.9 or later.
+
+```bash
+python3 tools/quiet_replay.py
+```
+
+Two builds fail and one needs approval. The caller reports each once, even during a provider outage. It ignores repeat observations and routine progress. The demo runs entirely in memory and sends nothing. After installing, add `--verify-cli "$HOME/.local/bin/jev"` to see why nine CLI wake responses still lead to only three alerts.
+
+[See the labeled comparison](docs/benchmark.md) with local rules, Jev and a local language model. The deployed Jev version differed from the policy's tuning version, so the live fallback still requests review on every ambiguous event.
+
+## Ten skills for Grok Bot and other agents
+
+Jev answers typed questions about a piece of text: *pick one*, *score this*, *yes or no*. It returns [structured answers and probabilities](https://docs.typesafe.ai/api); Choice and Score also include confidence. These skills teach Grok Bot when to ask Jev, which exact `jev` command to run with its shell tool, what the reply means, and what to do when Jev isn't available. The `jev` CLI comes from the upstream project [kerpopule/hermes-jev-skills](https://github.com/kerpopule/hermes-jev-skills). This repo adapts that project's skills to Grok Bot and installs the CLI pinned to a tested commit. Latency and decision quality depend on the provider, input and model version.
 
 ## What Jev decides here
 
@@ -39,6 +51,30 @@ The installer:
 Run `install.sh --check` first to see the plan without changing anything. Re-running refuses an upstream checkout with local changes or commits and preserves edited skills unless you pass `--force`; symbolic-link skill paths are skipped even with `--force`. Uninstall preserves adopted checkouts, ambiguous ownership markers from 0.1.0, and installer-created checkouts with local work or files (including ignored files and reflog-only commits). Other options are `--dir`, `--ref`, `--upstream` and `--bin-dir`; see `install.sh --help`. You need Python 3.9+ and git.
 
 The upstream code is **not vendored**. The installer fetches it from upstream, so its licence and updates stay with upstream. The launcher validator is this repository's code and leaves that checkout unchanged; it never raises a provider's reported confidence. Its probability formulas follow the [TypeSafe confidence reference](https://docs.typesafe.ai/confidence) and still do not prove calibration or decision quality. A custom `--ref` with `jevkit` must preserve the tested validator interface; a custom `--upstream` without `jevkit` uses its own entrypoint without this validation. Pin/interface changes require the full regression suite.
+
+### Other agents and custom launchers
+
+Choose one destination per invocation. The installer copies Markdown and a shared CLI. It leaves the host's settings alone. Host discovery and permission to run a shell depend on the client.
+
+| Option | Per-user skill folder |
+| --- | --- |
+| `--host codex` or `--host cursor` | `~/.agents/skills` (shared) |
+| `--host claude-code` | `~/.claude/skills` |
+| `--host openclaw` | `~/.openclaw/skills` |
+| `--skills-dir DIR` | A folder you choose |
+
+For example, from the repository root, keep a separate launcher when a different `jev` is already installed.
+
+```bash
+bin="$HOME/Tools/Jev CLI"
+bash install.sh --check --host codex --bin-dir "$bin"
+bash install.sh --host codex --bin-dir "$bin"
+python3 tools/verify_skills.py --bin-dir "$bin" --skills "$HOME/.agents/skills" --mock
+```
+
+Installed examples quote the chosen launcher path. Repeat your original flags on updates. Use `--dir` to isolate an existing upstream checkout as well. Leave `GROKBOT_SKILLS_DIR` unset when using `--host`. After restarting the client, check that it lists `jev-routine-wake` and try the no-key exercise before considering live use.
+
+`bash install.sh --uninstall --host codex` removes unchanged managed skills from the shared Codex/Cursor folder and keeps the CLI. Omitting `--host` removes unchanged workflows from **all** managed roots and the selected managed CLI and checkout. Repeat your custom `--bin-dir` and `--dir` for that operation. Edited files are preserved.
 
 ## The API key
 

@@ -7,7 +7,7 @@ description: Use when classifying messages arriving at a queue someone works (su
 
 `jev triage` reads each message and returns a route: `now`, `today`, `queue` or `ignore`. It also returns the message kind and probability/score readings (needs a human, sender blocked, deadline, actionable, frustrated). Code applies the thresholds; neither confidence nor those readings prove accuracy on your queue. For one person's mailbox ("is this for me?") use `jev-mailbox-sort` instead.
 
-Requires the CLI (see `jev-setup-grok`). Run with Grok Bot's shell tool.
+Requires the CLI (see `jev-setup-grok`). Run with your agent’s authorized shell.
 
 Before a live call, confirm that the task permits sending the listed data to the configured provider (see the offline checks in `jev-setup-grok`). An available API key is not permission to use a different provider or billing account. If sending the data is not authorized, skip Jev and use the local fallback.
 

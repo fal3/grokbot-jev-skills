@@ -35,7 +35,7 @@ None of these need a key. The verifier isolates state and blocks the pinned Pyth
 ## Updating the upstream pin
 
 1. Read the upstream diff since the current pin, especially the network, redaction and key handling.
-2. Change `PINNED_REF` in `install.sh` to a full commit SHA (not a branch).
+2. Change `PINNED_REF` in `install.sh` and `PIN` in `tools/benchmark.py` to a full commit SHA (not a branch).
 3. Run every check above, and re-verify the documented output shapes and "What leaves the machine" claims against the new version.
    Check `tools/jev_runtime.py` against the new `jevkit` interface and probability semantics; the launcher embeds that adapter and its tests must pass through the actual installed command.
 4. Update NOTICE (version adapted), README and CHANGELOG.

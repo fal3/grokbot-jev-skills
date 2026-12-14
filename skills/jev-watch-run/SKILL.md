@@ -7,7 +7,7 @@ description: Use while a long background job runs on the machine (build, trainin
 
 Re-reading a long log yourself every minute is expensive. `jev supervise` reads the last ~3,000 characters of output and returns one action: `keep_waiting`, `answer_question`, `nudge`, `escalate` or `collect`. It cannot stop anything itself; when Jev is unavailable, it uses local activity signals.
 
-Requires the CLI (see `jev-setup-grok`). Run with Grok Bot's shell tool.
+Requires the CLI (see `jev-setup-grok`). Run with your agent’s authorized shell.
 
 Before a live call, confirm that the task permits sending the listed data to the configured provider (see the offline checks in `jev-setup-grok`). An available API key is not permission to use a different provider or billing account. If sending the data is not authorized, skip Jev and use the local fallback.
 

@@ -36,10 +36,7 @@ class ReplyHandler(BaseHTTPRequestHandler):
         pass
 
 
-class Runtime(install_tests.InstallCase):
-    # Same pinned clone policy as installation tests, including mandatory CI coverage.
-    setUpClass = install_tests.Install.__dict__["setUpClass"]
-
+class Runtime(install_tests.PinnedInstallCase):
     def setUp(self):
         super().setUp()
         self.run_install("--no-skills")

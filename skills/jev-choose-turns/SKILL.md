@@ -9,7 +9,7 @@ description: Use when a long transcript or message log (chat export, meeting log
 
 **Measured caveat from upstream's seven-session scorecard:** at the same 400-word handoff budget, the whole dialogue recalled 46.2% versus 37.5% for the Jev digest; whole dialogue plus a larger 1,200-word budget reached 58.7%. These are historical results for that writer/dataset, not a guarantee for your task. Use this only when the size is truly fixed: a small context, a digest to skim, or a memory note with a hard limit. Otherwise give the writer the full text.
 
-Requires the CLI (see `jev-setup-grok`). Run with Grok Bot's shell tool.
+Requires the CLI (see `jev-setup-grok`). Run with your agent’s authorized shell.
 
 Before a live call, confirm that the task permits sending the listed data to the configured provider (see the offline checks in `jev-setup-grok`). An available API key is not permission to use a different provider or billing account. If sending the data is not authorized, skip Jev and use the local fallback.
 

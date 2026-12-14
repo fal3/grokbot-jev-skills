@@ -4,12 +4,20 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-14
+
+### Added
+
+- Replay nine build updates offline with `python3 tools/quiet_replay.py`. Compare mandatory rules, ambiguous updates and snippet selection with a labeled synthetic benchmark.
+- Select per-user skill directories for Codex, Cursor, Claude Code and OpenClaw. A host-specific uninstall keeps the shared CLI.
+
 ### Changed
 
 - Update the pinned upstream `kerpopule/hermes-jev-skills` CLI from `0.22.1` (`a6f6344`) to `0.25.3` (`6e606eb`), pass `box` answers through the launcher validator and mock fixture, and document why `jev-blender` and `jev-video-qa` are not ported.
 
 ### Fixed
 
+- Bind all ten installed workflows and the verifier to the chosen `--bin-dir`, including paths with spaces and quotes.
 - Pin the GitHub Actions CI runner to `ubuntu-24.04` so Python 3.9 remains available after `ubuntu-latest` moved to 26.04.
 - Preserve adopted/modified upstream checkouts during uninstall, reject dirty updates and unsafe linked skill paths, and make custom installer/manifest paths reliable.
 - Isolate offline verification from stored credentials, external APIs and production state; tighten the loopback mock's request/response contract and error handling.
@@ -33,4 +41,6 @@ All notable changes to this project are documented here. The format follows [Kee
 - Tests that run with plain `python3 -m unittest` and need no key, plus GitHub Actions CI on Python 3.9 and 3.12.
 - README, NOTICE (upstream credit and the per-skill mapping), SECURITY, CONTRIBUTING, Code of Conduct and the release checklist.
 
+[Unreleased]: https://github.com/fal3/grokbot-jev-skills/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/fal3/grokbot-jev-skills/releases/tag/v0.2.0
 [0.1.0]: https://github.com/fal3/grokbot-jev-skills/releases/tag/v0.1.0

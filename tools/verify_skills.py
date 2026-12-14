@@ -8,17 +8,18 @@ Modes:
              port, so each command takes its success path with fake, deterministic answers.
 
 Blocks that install or update (they contain `git ` or `install.sh`) are skipped.
-The skills call "$HOME/.local/bin/jev"; pass --home DIR to select that installed launcher.
+Use --home DIR for the default installation or --bin-dir DIR for a custom launcher.
 Each run uses a temporary HOME, config, state and example-file directory. Only trusted
 skill examples should be run: the Python guard is not a sandbox for arbitrary shell code.
 
-Usage: python3 tools/verify_skills.py [--mock] [--home DIR] [--skills DIR]
+Usage: python3 tools/verify_skills.py [--mock] [--home DIR] [--bin-dir DIR] [--skills DIR]
 Exit 0 when every check passes.
 """
 import argparse
 import json
 import os
 import re
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -186,19 +187,25 @@ def offline_environment(work, launcher, port=0):
 
 def example_command(skill, block, work):
     """Keep the examples' fixed /tmp files private to this block/run."""
-    return (PRELUDE.get(skill, "") + block).replace("/tmp/", str(work) + "/")
+    # Only replace standalone scratch operands. A custom launcher can itself
+    # reside under /tmp, and must still be the executable that was installed.
+    return re.sub(r"(?<!\S)/tmp/(job\.log|jev-tail\.txt)(?=\s|$)",
+                  lambda match: shlex.quote(str(work / match[1])), PRELUDE.get(skill, "") + block)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--mock", action="store_true", help="check success paths against tools/mock_jev.py")
     parser.add_argument("--home", help="HOME to run the blocks under (where .local/bin/jev lives)")
+    parser.add_argument("--bin-dir", help="directory containing the installed jev executable")
     parser.add_argument("--skills", default=str(REPO / "skills"))
     args = parser.parse_args()
 
-    jev = Path(args.home or os.environ.get("HOME", "~")).expanduser() / ".local" / "bin" / "jev"
-    if not jev.exists():
-        print(f"FAIL: {jev} not found; install first (bash install.sh) or pass --home")
+    home = Path(args.home or "~").expanduser()
+    directory = args.bin_dir or (os.environ.get("JEV_BIN_DIR") if not args.home else None)
+    jev = (Path(directory).expanduser() if directory else home / ".local/bin") / "jev"
+    if not jev.is_file() or not os.access(jev, os.X_OK):
+        print(f"FAIL: {jev} not found; install first (bash install.sh) or pass --home / --bin-dir")
         return 1
 
     jev = jev.absolute()

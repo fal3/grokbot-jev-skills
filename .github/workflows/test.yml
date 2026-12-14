@@ -35,6 +35,10 @@ jobs:
           bash install.sh --check
           bash install.sh --no-skills
           "$HOME/.local/bin/jev" --help > /dev/null
+      - name: Synthetic offline replay
+        run: |
+          python3 tools/quiet_replay.py --verify-cli "$HOME/.local/bin/jev"
+          python3 tools/benchmark.py
       - name: Skill examples, no-key mode
         run: python3 tools/verify_skills.py
       - name: Skill examples, mock mode
