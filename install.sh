@@ -72,8 +72,9 @@ while [ $# -gt 0 ]; do
 done
 
 if [ -n "$HOST" ]; then
-  [ "$SKILLS_DIR_EXPLICIT" -eq 0 ] && [ "$NO_SKILLS" -eq 0 ] ||
+  if [ "$SKILLS_DIR_EXPLICIT" -ne 0 ] || [ "$NO_SKILLS" -ne 0 ]; then
     die "--host cannot be combined with --skills-dir, GROKBOT_SKILLS_DIR or --no-skills"
+  fi
   case "$HOST" in
     codex|cursor) SKILLS_DIR="$HOME/.agents/skills" ;;
     claude-code) SKILLS_DIR="$HOME/.claude/skills" ;;
