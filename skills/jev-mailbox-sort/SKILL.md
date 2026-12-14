@@ -7,7 +7,7 @@ description: Use when sorting a batch of the user's email (unread pile, backlog,
 
 `jev mail` answers "which of these messages is addressed to me as a person, and which need attention?" for a batch, and flags bodies that carry text aimed at an AI agent. It returns rows. It doesn't touch the mailbox, and any label or archive change you make afterwards still needs the user's explicit OK.
 
-Requires the CLI (see `jev-setup-grok`). Run with Grok Bot's shell tool.
+Requires the CLI (see `jev-setup-grok`). Run with your agent’s authorized shell.
 
 Before a live call, confirm that the task permits sending the listed data to the configured provider (see the offline checks in `jev-setup-grok`). An available API key is not permission to use a different provider or billing account. If sending the data is not authorized, skip Jev and use the local fallback.
 

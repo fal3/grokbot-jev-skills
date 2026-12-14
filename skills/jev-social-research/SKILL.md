@@ -7,7 +7,7 @@ description: Use when researching social posts, reactions, creators or trends (X
 
 This is the `jev-search-loop` contract with extra privacy and evidence rules. You collect posts with your own tools: web search, a social connector (for example an X post search), web fetch, or a delegated browser subagent for logged-in or JS-rendered pages. You keep a local ledger and write the report. Jev only ranks and judges sufficiency through `jev search`, and only on a stripped-down projection.
 
-Requires the CLI (see `jev-setup-grok`). Run with Grok Bot's shell tool. This workflow is read-only: never post, like, follow, DM or change an account.
+Requires the CLI (see `jev-setup-grok`). Run with your agent’s authorized shell. This workflow is read-only: never post, like, follow, DM or change an account.
 
 Before a live call, confirm that the task permits sending the listed data to the configured provider (see the offline checks in `jev-setup-grok`). An available API key is not permission to use a different provider or billing account. If sending the data is not authorized, skip Jev and use the local fallback.
 

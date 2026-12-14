@@ -3,7 +3,7 @@
 #
 # Installs the upstream Jev CLI (github.com/kerpopule/hermes-jev-skills) pinned to a tested
 # commit, writes a small `jev` launcher, and optionally copies this repo's skills into a
-# Grok Bot skill folder. It never asks for, reads, prints or stores an API key.
+# selected skill folder. It never asks for, reads, prints or stores an API key.
 #
 #   bash install.sh --check        show what would happen, change nothing
 #   bash install.sh                install (idempotent; re-run to repair or update)
@@ -15,6 +15,7 @@
 #   --upstream URL     upstream git URL           [JEV_UPSTREAM_URL, https://github.com/kerpopule/hermes-jev-skills]
 #   --bin-dir DIR      where the launcher goes    [JEV_BIN_DIR, ~/.local/bin]
 #   --skills-dir DIR   Grok Bot skill folder      [GROKBOT_SKILLS_DIR, /home/box/agent-data/workflows if it exists]
+#   --host NAME        opt into codex, cursor, claude-code or openclaw (one per invocation)
 #   --no-skills        do not install skills
 #   --force            overwrite skill files that were edited since they were installed
 set -euo pipefail
@@ -40,12 +41,13 @@ BIN_DIR="${JEV_BIN_DIR:-$HOME/.local/bin}"
 SKILLS_DIR="${GROKBOT_SKILLS_DIR:-}"
 SKILLS_DIR_EXPLICIT=0
 [ -n "$SKILLS_DIR" ] && SKILLS_DIR_EXPLICIT=1
+HOST=
 NO_SKILLS=0
 FORCE=0
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}"
 MANIFEST="$STATE_DIR/grokbot-jev-skills/installed-skills.tsv"
 
-usage() { sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; }
 die() { echo "error: $*" >&2; exit 1; }
 say() { echo "$*"; }
 
@@ -58,6 +60,9 @@ while [ $# -gt 0 ]; do
     --upstream) UP_URL="${2:?--upstream needs a URL}"; shift ;;
     --bin-dir) BIN_DIR="${2:?--bin-dir needs a path}"; shift ;;
     --skills-dir) SKILLS_DIR="${2:?--skills-dir needs a path}"; SKILLS_DIR_EXPLICIT=1; shift ;;
+    --host)
+      [ -z "$HOST" ] || die "choose one --host per invocation"
+      HOST="${2:?--host needs a name}"; shift ;;
     --no-skills) NO_SKILLS=1 ;;
     --force) FORCE=1 ;;
     -h|--help) usage; exit 0 ;;
@@ -65,6 +70,18 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
+
+if [ -n "$HOST" ]; then
+  [ "$SKILLS_DIR_EXPLICIT" -eq 0 ] && [ "$NO_SKILLS" -eq 0 ] ||
+    die "--host cannot be combined with --skills-dir, GROKBOT_SKILLS_DIR or --no-skills"
+  case "$HOST" in
+    codex|cursor) SKILLS_DIR="$HOME/.agents/skills" ;;
+    claude-code) SKILLS_DIR="$HOME/.claude/skills" ;;
+    openclaw) SKILLS_DIR="$HOME/.openclaw/skills" ;;
+    *) die "unknown host: choose codex, cursor, claude-code or openclaw" ;;
+  esac
+  SKILLS_DIR_EXPLICIT=1
+fi
 
 if [ "$NO_SKILLS" -eq 0 ] && [ "$SKILLS_DIR_EXPLICIT" -eq 0 ] && [ -d "$GROKBOT_DEFAULT_SKILLS" ]; then
   SKILLS_DIR="$GROKBOT_DEFAULT_SKILLS"
@@ -211,15 +228,31 @@ fi
 
 # ── uninstall ────────────────────────────────────────────────────────────────
 if [ "$MODE" = "uninstall" ]; then
-  if ours_launcher; then rm -f "$LAUNCHER"; say "removed   $LAUNCHER"
-  elif [ -e "$LAUNCHER" ]; then say "kept      $LAUNCHER (not written by this installer)"; fi
-  if ours_checkout; then
-    if checkout_changed --ignored || checkout_local_history; then say "kept      $UP_DIR (local changes, files or commits)"
-    else rm -rf "$UP_DIR"; say "removed   $UP_DIR"; fi
-  elif [ -e "$UP_DIR" ]; then say "kept      $UP_DIR (checkout ownership is not verified)"; fi
+  # A host-specific removal never takes the launcher away from another agent.
+  if [ -n "$HOST" ]; then
+    if [ ! -d "$SKILLS_DIR" ] || [ ! -f "$MANIFEST" ]; then
+      say "no managed workflows for $HOST"; exit 0
+    fi
+    SKILLS_DIR="$(physical_path "$SKILLS_DIR")"
+    SKILLS_DIR="${SKILLS_DIR%/}"
+    validate_path "$SKILLS_DIR"
+    remaining="$(mktemp "$MANIFEST.XXXXXX")"
+    trap 'rm -f "$remaining"' EXIT
+  else
+    if ours_launcher; then rm -f "$LAUNCHER"; say "removed   $LAUNCHER"
+    elif [ -e "$LAUNCHER" ]; then say "kept      $LAUNCHER (not written by this installer)"; fi
+    if ours_checkout; then
+      if checkout_changed --ignored || checkout_local_history; then say "kept      $UP_DIR (local changes, files or commits)"
+      else rm -rf "$UP_DIR"; say "removed   $UP_DIR"; fi
+    elif [ -e "$UP_DIR" ]; then say "kept      $UP_DIR (checkout ownership is not verified)"; fi
+  fi
   if [ -f "$MANIFEST" ]; then
     while IFS=$'\t' read -r path digest; do
       [ -n "$path" ] || continue
+      if [ -n "$HOST" ] && [ "${path%/*/*}" != "$SKILLS_DIR" ]; then
+        printf '%s\t%s\n' "$path" "$digest" >> "$remaining"
+        continue
+      fi
       if [ -e "$path" ] && ! safe_skill_path "$path"; then
         say "kept      $path (symbolic link or changed directory)"
         continue
@@ -230,7 +263,11 @@ if [ "$MODE" = "uninstall" ]; then
         say "kept      $path (edited since install)"
       fi
     done < "$MANIFEST"
-    rm -f "$MANIFEST"; rmdir "$(dirname "$MANIFEST")" 2>/dev/null || true
+    if [ -n "$HOST" ] && [ -s "$remaining" ]; then
+      mv -f "$remaining" "$MANIFEST"
+    else
+      rm -f "$MANIFEST"; rmdir "$(dirname "$MANIFEST")" 2>/dev/null || true
+    fi
   fi
   say "left      ${STATE_DIR}/jev (jev's local decision log; delete it yourself if you want)"
   exit 0
@@ -295,8 +332,28 @@ if [ -n "$SKILLS_DIR" ]; then
   validate_path "$STATE_DIR"
   MANIFEST="$STATE_DIR/grokbot-jev-skills/installed-skills.tsv"
   touch "$MANIFEST"
+  # Render before comparing digests. Keep distributed skills portable, but bind
+  # installed commands to the selected executable, even if PATH has another jev.
+  sources="$HERE/skills"
+  if [ "$LAUNCHER" != "$HOME/.local/bin/jev" ]; then
+    rendered="$(mktemp -d "${TMPDIR:-/tmp}/gjs-render.XXXXXX")"
+    trap 'rm -rf "$rendered"' EXIT
+    python3 - "$sources" "$rendered" "$LAUNCHER" <<'PY'
+from pathlib import Path
+import shlex, sys
+
+source, output, launcher = map(Path, sys.argv[1:])
+for skill in source.glob("*/SKILL.md"):
+    target = output / skill.relative_to(source)
+    target.parent.mkdir(exist_ok=True)
+    text = skill.read_text(encoding="utf-8")
+    text = text.replace('"$HOME/.local/bin/jev"', shlex.quote(str(launcher)))
+    target.write_text(text, encoding="utf-8")
+PY
+    sources="$rendered"
+  fi
   for slug in "${SLUGS[@]}"; do
-    src="$HERE/skills/$slug/SKILL.md"
+    src="$sources/$slug/SKILL.md"
     dst="$SKILLS_DIR/$slug/SKILL.md"
     if [ -L "$(dirname "$dst")" ] || [ -L "$dst" ]; then
       say "skill     $slug SKIPPED: $dst is a symbolic link (use a regular skill directory)"
@@ -321,4 +378,4 @@ else
 fi
 
 case ":$PATH:" in *":$BIN_DIR:"*) ;; *) say "note      $BIN_DIR is not on PATH; use $LAUNCHER" ;; esac
-say "next      set TYPESAFE_API_KEY in the environment (never in chat), then run: jev doctor"
+printf 'next      inspect the configured provider offline with %q doctor --offline\n' "$LAUNCHER"

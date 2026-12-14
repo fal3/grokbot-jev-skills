@@ -7,9 +7,15 @@ description: Use inside a scheduled routine or monitor run (price watch, inbox c
 
 Routines that report every tick train people to ignore them. The shipped `cron-wake` policy asks Jev four questions about what changed: worth waking, owner must act, problem, and urgency. Code applies the thresholds and returns `wake` or `skip`. Facts you compute yourself (source failed, first run) decide without Jev and are never sent.
 
-Requires the CLI (see `jev-setup-grok`). Run it with Grok Bot's shell tool at the end of the routine's check, before deciding to message the user.
+Requires the CLI (see `jev-setup-grok`). Run it with your agent’s authorized shell at the end of the routine's check, before deciding to message the user.
 
 Before a live call, confirm that the task permits sending the listed data to the configured provider (see the offline checks in `jev-setup-grok`). An available API key is not permission to use a different provider or billing account. If sending the data is not authorized, skip Jev and use the local fallback.
+
+## Before classifying a change
+
+Use a stable key such as (job, build, event, attempt). Persist a pending alert before delivery and acknowledge it only after confirmed delivery. Keep a failed attempt pending and reconcile any unknown delivery outcome before retrying. A new build or a new failure attempt gets a new key. Compare with the last acknowledged change. An unavailable source warrants review even if the last known status was healthy.
+
+If `drift` is set, check `source`, `fallback_used` and `mode`. A shadow rule can choose skip while the same policy in live mode returns wake for review. Keep mandatory alerts in local code.
 
 ## Do this
 

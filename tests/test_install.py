@@ -53,7 +53,7 @@ class InstallCase(unittest.TestCase):
                 self.assertNotIn(SENTINEL, path.read_text(errors="replace"), path)
 
 
-class Install(InstallCase):
+class PinnedInstallCase(InstallCase):
     @classmethod
     def setUpClass(cls):
         cls.work = Path(tempfile.mkdtemp(prefix="gjs-install-"))
@@ -70,6 +70,8 @@ class Install(InstallCase):
                 raise RuntimeError(f"could not clone upstream: {proc.stderr}")
             raise unittest.SkipTest("no network to clone upstream; set GJS_UPSTREAM to a local clone")
 
+
+class Install(PinnedInstallCase):
     def test_check_changes_nothing(self):
         proc = self.run_install("--check", "--skills-dir", str(self.skills))
         self.assertIn("would clone", proc.stdout)

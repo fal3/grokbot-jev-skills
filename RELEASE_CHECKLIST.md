@@ -16,5 +16,5 @@ Run each item from the repository root, **without** a provider key exported for 
 | 10 | README (and other docs) relative links resolve | check that every relative link target exists |
 | 11 | CI YAML is valid | parse `.github/**/*.yml` with a YAML parser; check the job keys |
 | 12 | shellcheck passes on install.sh | `shellcheck install.sh` (if available) |
-| 13 | CHANGELOG has this version and date; the version tag matches | `grep "## \[0.1.0\]" CHANGELOG.md` |
+| 13 | CHANGELOG has this version and date; the version tag matches | `grep "## \[0.2.0\]" CHANGELOG.md` |
 | 14 | Clean tree: no stray files, caches or keys staged | `git status --short`, `git ls-files` |

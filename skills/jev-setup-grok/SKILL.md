@@ -1,18 +1,18 @@
 ---
 name: jev-setup-grok
-description: Use when installing, verifying, updating or fixing the `jev` CLI (TypeSafe's Jev decision model) for Grok Bot, or when any jev command reports no_key, auth_failed or a missing binary.
+description: Use when installing, verifying, updating or fixing the `jev` CLI (TypeSafe's Jev decision model) for Grok Bot or another supported agent, or when any jev command reports no_key, auth_failed or a missing binary.
 ---
 
-# Set up the Jev CLI for Grok Bot
+# Set up the Jev CLI
 
-Jev is TypeSafe's decision model. It answers typed questions (pick one, score, yes/no) rather than writing prose; latency depends on the provider and network. The other `jev-*` skills reach it only through the `jev` CLI, which comes from github.com/kerpopule/hermes-jev-skills (stdlib-only Python). Run everything below with Grok Bot's shell tool.
+Jev is TypeSafe's decision model. It answers typed questions (pick one, score, yes/no) rather than writing prose; latency depends on the provider and network. The other `jev-*` skills reach it only through the `jev` CLI, which comes from github.com/kerpopule/hermes-jev-skills (stdlib-only Python). Run everything below with your agent’s authorized shell.
 
 ## 1. Check first
 
 Check the configured provider and the task's permission to make a live API call before using the example below: `doctor` sends a connectivity probe and may use provider credits. For installation or troubleshooting that must stay offline, use `doctor --offline` instead and report connectivity as unverified. Do not silently switch providers or billing accounts to make a check pass.
 
 ```bash
-command -v jev; ls -l "$HOME/.local/bin/jev"
+ls -l "$HOME/.local/bin/jev"
 "$HOME/.local/bin/jev" --version
 "$HOME/.local/bin/jev" doctor
 ```
@@ -30,7 +30,7 @@ For the intended environment-key setup, ready means the authorized `key.provider
 
 ## 2. Install (only if the binary is missing)
 
-Use this project's installer. It pins the upstream CLI to a tested commit, writes a launcher at `~/.local/bin/jev`, never touches the key, and leaves other agents' config alone. Do **not** run upstream's `install.py`: it installs skills into other agents' folders and edits their config.
+Use this project's installer. It pins the upstream CLI to a tested commit, writes a launcher (by default at `~/.local/bin/jev`), never touches the key, and leaves other agents' config alone. Do **not** run upstream's `install.py`: it installs skills into other agents' folders and edits their config.
 
 ```bash
 git clone https://github.com/fal3/grokbot-jev-skills "$HOME/.local/share/grokbot-jev-skills"
@@ -49,6 +49,8 @@ The launcher defaults `HERMES_HOME` to `~/.local/state/jev` when unset, and resp
 - Don't run `jev setup-key`. That flow is for desktops; for Grok Bot the key comes from the environment.
 
 ## 4. Update
+
+The commands below assume the default Grok Bot installation. For a custom launcher or host, repeat your original installer flags on every install and update, including `--bin-dir` and `--host` or `--skills-dir`. Preview with `--check`. Do not change a different agent’s installation.
 
 ```bash
 git -C "$HOME/.local/share/grokbot-jev-skills" pull --ff-only

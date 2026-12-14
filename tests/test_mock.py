@@ -186,6 +186,8 @@ except PermissionError:
         self.assertNotIn(" /tmp/", command)
         self.assertIn(str(work / "job.log"), command)
         self.assertIn(str(work / "jev-tail.txt"), command)
+        launch = "'/tmp/CLI folder/jev' doctor --offline"
+        self.assertEqual(verify_skills.example_command("jev-setup-grok", launch, work), launch)
 
 
 if __name__ == "__main__":
