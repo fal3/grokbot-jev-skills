@@ -3,6 +3,7 @@
 import argparse
 import datetime
 import http.client
+import io
 import json
 import math
 import os
@@ -14,6 +15,7 @@ import sys
 import tempfile
 import threading
 import time
+import zipfile
 
 from quiet_replay import EVENTS, disposition
 from synthetic_cases import SEARCH, WAKE, snippets, state
@@ -138,7 +140,7 @@ class Local:
 
 class TypeSafe:
     """Use the validated client from a trusted, clean pinned clone in this process only."""
-    def __init__(self, checkout):
+    def __init__(self, checkout, work):
         if any(os.getenv(k) for k in ("TYPESAFE_BASE_URL", "JEV_PROXY_API_KEY", "TYPESAFE_MODEL")):
             raise SystemExit("Clear endpoint, proxy key and model overrides before benchmarking.")
         checkout = checkout.resolve(strict=True)
@@ -146,11 +148,16 @@ class TypeSafe:
         def git(*args):
             return subprocess.check_output(["git", "-C", str(checkout), *args], text=True).strip()
 
-        if (git("rev-parse", "HEAD") != PIN or git("status", "--porcelain", "--ignored", "--", "jevkit")
+        if (git("rev-parse", "HEAD") != PIN or git("status", "--porcelain", "--", "jevkit")
                 or Path(git("rev-parse", "--show-toplevel")) != checkout):
             raise SystemExit("Use a trusted clean checkout of " + PIN)
-        sys.dont_write_bytecode = True
-        sys.path.insert(0, str(checkout))
+        # A previous CLI run may have left ignored bytecode in the checkout.
+        # Load only committed files from the pin, never those caches.
+        archive = subprocess.check_output(["git", "--no-replace-objects", "-C", str(checkout),
+                                           "archive", "--format=zip", PIN, "jevkit"])
+        with zipfile.ZipFile(io.BytesIO(archive)) as package:
+            package.extractall(work)
+        sys.path.insert(0, str(work))
         from jevkit import client, decide, search, policy
         from jev_runtime import install_validation
         install_validation(client)
@@ -219,7 +226,7 @@ def main():
     if args.typesafe:
         with tempfile.TemporaryDirectory() as work:
             os.environ["HERMES_HOME"] = work
-            model = TypeSafe(args.typesafe)
+            model = TypeSafe(args.typesafe, work)
             try:
                 metrics = evaluate(model)
             finally:

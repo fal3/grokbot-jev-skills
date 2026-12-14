@@ -26,11 +26,17 @@ class PortableSkills(test_install.PinnedInstallCase):
                                 text=True, capture_output=True, timeout=90)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("Verified 9 CLI wakes offline", result.stdout)
-        # Verify the policy API with the exact pin, without invoking any model.
+        # Exercise a pre-existing ignored cache, even with PYTHONDONTWRITEBYTECODE set.
+        checkout = self.home / ".local/share/hermes-jev-skills"
+        cache = checkout / "jevkit/__pycache__"
+        self.assertFalse(cache.exists())
+        cache.mkdir()
+        (cache / "fixture.pyc").write_bytes(b"synthetic cache")
         subprocess.run([sys.executable, "-B", "-c",
                         "from benchmark import TypeSafe, Path, sys; "
-                        "assert TypeSafe(Path(sys.argv[1])).drift_action == 'wake'",
-                        str(self.home / ".local/share/hermes-jev-skills")],
+                        "assert TypeSafe(Path(sys.argv[1]), sys.argv[2]).drift_action == 'wake'; "
+                        "assert 'isolated' in sys.modules['jevkit'].__file__",
+                        str(checkout), str(self.home / "isolated")],
                        cwd=test_install.REPO / "tools", env=self.env, check=True, timeout=15)
         self.assertEqual(self.run_install(*args).stdout.count("(unchanged)"), 10)
         edited = self.skills / "jev-watch-run/SKILL.md"

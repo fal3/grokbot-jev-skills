@@ -169,7 +169,7 @@ $MARKER (managed by install.sh; remove with install.sh --uninstall)
 # ~/.local/state/jev instead of ~/.hermes. The API key is read from TYPESAFE_API_KEY.
 : "\${HERMES_HOME:=\$HOME/.local/state/jev}"
 export HERMES_HOME
-exec python3 -c $runtime "$UP_DIR" "\$@"
+exec python3 -B -c $runtime "$UP_DIR" "\$@"
 LAUNCHER
 }
 

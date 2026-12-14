@@ -55,7 +55,7 @@ class BenchmarkTests(unittest.TestCase):
     def test_no_proxy_or_cloud_model(self):
         with patch.dict("os.environ", {"TYPESAFE_BASE_URL": "https://example.invalid"}):
             with self.assertRaises(SystemExit):
-                benchmark.TypeSafe(TOOLS)
+                benchmark.TypeSafe(TOOLS, None)
         with patch.object(benchmark.Local, "post", return_value={"remote_host": "host", "model_info": {"x": 1}}):
             with self.assertRaises(SystemExit):
                 benchmark.Local("test")
